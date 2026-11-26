@@ -29,7 +29,18 @@ pip install selenium
 
 ## Usage
 
+Easiest: `run.sh` creates a local virtualenv with Selenium on the first run.
+
 ```bash
+./run.sh                        # play until it crashes
+./run.sh --restart              # restart automatically after a crash
+```
+
+Or with your own Python environment (on Ubuntu, `pip install` into the system Python is blocked, so use a venv):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python dino_bot.py    # or: python3 dino_bot.py inside an activated venv
 python3 dino_bot.py             # play until it crashes
 python3 dino_bot.py --restart   # restart automatically after a crash
 python3 dino_bot.py --debug     # print the last frames before each crash
