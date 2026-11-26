@@ -6,7 +6,7 @@ A Python script that opens Google Chrome, starts the offline **T-Rex Dino game**
 
 ## How it works
 
-1. **Selenium** starts a maximized Chrome window and opens `chrome://dino`.
+1. The script starts a **normal, maximized Chrome window** opened directly on `chrome://dino`, using a temporary profile. Selenium then attaches to it, so Chrome never shows the *"controlled by automated test software"* bar.
 2. The script injects a small JavaScript bot into the page. The bot runs on **every animation frame**, so its timing matches the game exactly.
 3. On each frame the bot looks at the next obstacle and the current game speed:
    - **Cactus or low bird** → jump when `distance < speed × K + B`, so it jumps earlier as the game gets faster.
@@ -14,7 +14,8 @@ A Python script that opens Google Chrome, starts the offline **T-Rex Dino game**
    - **High bird** → keep running underneath it.
    - After clearing an obstacle it does a fast drop (like pressing ↓ in the air) so it lands sooner and is ready for the next one.
 4. The bot only uses the game's own jump, duck and drop actions, the same ones the keyboard triggers. There are no cheats, so it plays like a real player.
-5. Python prints the live score, the speed and the best score in the terminal.
+5. The game keeps running when you click on other windows: its auto-pause on focus loss is blocked, and if it pauses anyway the bot resumes it.
+6. Python prints the live score, the speed and the best score in the terminal.
 
 ## Requirements
 
@@ -31,6 +32,7 @@ pip install selenium
 ```bash
 python3 dino_bot.py             # play until it crashes
 python3 dino_bot.py --restart   # restart automatically after a crash
+python3 dino_bot.py --debug     # print the last frames before each crash
 ```
 
 Press `Ctrl+C` to stop.
@@ -46,5 +48,7 @@ If it hits cacti from the front, raise `--k`. If it lands on them, lower `--k`.
 
 ## Notes
 
-- Chromedriver reports `ERR_INTERNET_DISCONNECTED` when it opens `chrome://dino`. That's expected: the game page still loads.
+- Don't switch to another **tab** in the game's window: Chrome freezes hidden tabs. Clicking other windows or apps is fine.
+- Closing the Chrome window stops the script cleanly.
+- The temporary Chrome profile is deleted when the script exits.
 - In testing it regularly passed a score of 2800 at top speed. Rare crashes can still happen with very close obstacle groups.
