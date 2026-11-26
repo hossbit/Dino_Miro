@@ -14,8 +14,9 @@ A Python script that opens Google Chrome, starts the offline **T-Rex Dino game**
    - **High bird** → keep running underneath it.
    - After clearing an obstacle it does a fast drop (like pressing ↓ in the air) so it lands sooner and is ready for the next one.
 4. The bot only uses the game's own jump, duck and drop actions, the same ones the keyboard triggers. There are no cheats, so it plays like a real player.
-5. The game keeps running when you click on other windows: its auto-pause on focus loss is blocked, and if it pauses anyway the bot resumes it.
-6. Python prints the live score, the speed and the best score in the terminal.
+5. The game keeps its normal size in the maximized window ("arcade mode" zoom is turned off), and the start key press is retried until the game is really running.
+6. The game keeps running when you click on other windows: its auto-pause on focus loss is blocked, and if it pauses anyway the bot resumes it.
+7. Python prints the live score, the speed and the best score in the terminal.
 
 ## Requirements
 

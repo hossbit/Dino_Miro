@@ -82,10 +82,13 @@ requestAnimationFrame(tick);
 return true;
 """
 
-# Stop the game from pausing when its window loses focus.
+# Stop the game from pausing when its window loses focus, and keep its
+# normal size (chrome://dino otherwise uses "arcade mode", which zooms the
+# game to fill the whole window).
 NO_PAUSE_JS = r"""
 if (window.__noPause) return;
 window.__noPause = true;
+if (typeof Runner !== 'undefined') Runner.prototype.isArcadeMode = () => false;
 const block = e => e.stopImmediatePropagation();
 window.addEventListener('blur', block, true);
 window.addEventListener('visibilitychange', block, true);
@@ -159,6 +162,35 @@ def open_game_window(driver):
     time.sleep(1.5)
 
 
+PRESS_SPACE_JS = r"""
+for (const type of ['keydown', 'keyup'])
+  document.dispatchEvent(new KeyboardEvent(type,
+      {key: ' ', code: 'Space', keyCode: 32, which: 32, bubbles: true}));
+"""
+
+IS_RUNNING_JS = r"""
+const r = Runner.getInstance ? Runner.getInstance() : Runner.instance_;
+return !!(r.playing || r.playingIntro) && !r.crashed;
+"""
+
+
+def start_game(driver, tries=20):
+    """Press space until the game is really running (a key press can get lost
+    if the window isn't focused yet)."""
+    for i in range(tries):
+        if driver.execute_script(IS_RUNNING_JS):
+            return True
+        try:
+            if i % 2 == 0:
+                driver.find_element(By.TAG_NAME, "body").send_keys(Keys.SPACE)
+            else:
+                driver.execute_script(PRESS_SPACE_JS)
+        except WebDriverException:
+            driver.execute_script(PRESS_SPACE_JS)
+        time.sleep(0.5)
+    return driver.execute_script(IS_RUNNING_JS)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Auto-play the Chrome Dino game")
     ap.add_argument("--restart", action="store_true", help="restart automatically after a crash")
@@ -179,8 +211,8 @@ def main():
     if not driver.execute_script(BOT_JS):
         raise SystemExit("Could not find the Dino game (Runner) on the page.")
 
-    body = driver.find_element(By.TAG_NAME, "body")
-    body.send_keys(Keys.SPACE)  # start the game
+    if not start_game(driver):
+        raise SystemExit("Could not start the game.")
     print("Bot started. Press Ctrl+C to quit.")
 
     best = 0
@@ -200,8 +232,8 @@ def main():
                     driver.execute_script("window.__log = []")
                 if not args.restart:
                     break
-                time.sleep(1)
-                body.send_keys(Keys.SPACE)
+                time.sleep(1.5)
+                start_game(driver)
     except KeyboardInterrupt:
         pass
     except WebDriverException:
